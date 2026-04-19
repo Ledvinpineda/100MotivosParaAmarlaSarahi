@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Motivos Para Amarte</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: #fff0f5; min-height: 100vh; padding: 2rem 1rem; color: #333; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header h1 { font-size: 28px; font-weight: normal; color: #993556; letter-spacing: 1px; margin-bottom: 6px; }
+    .header p { font-size: 14px; color: #b06080; }
+    .progress-bar { width: 100%; height: 5px; background: #f4c0d1; border-radius: 3px; margin-bottom: 1.5rem; }
+    .progress-fill { height: 5px; background: #D4537E; border-radius: 3px; transition: width 0.4s ease; }
+    .stats { display: flex; gap: 12px; margin-bottom: 1.5rem; }
+    .stat { flex: 1; background: #fff; border-radius: 10px; padding: 0.75rem; text-align: center; border: 1px solid #f4c0d1; }
+    .stat-num { font-size: 22px; font-weight: bold; color: #D4537E; }
+    .stat-label { font-size: 11px; color: #b06080; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+    .note { border-radius: 10px; padding: 0.6rem 0.5rem; text-align: center; cursor: pointer; border: 1px solid #f4c0d1; background: #fff; transition: transform 0.15s; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .note:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(212,83,126,0.15); }
+    .note.unlocked { background: #fbeaf0; border-color: #ed93b1; }
+    .note-num { font-size: 10px; color: #b06080; margin-bottom: 4px; }
+    .note-icon { font-size: 20px; line-height: 1; }
+    .note-preview { font-size: 8.5px; color: #993556; margin-top: 4px; line-height: 1.3; display: none; }
+    .note.unlocked .note-preview { display: block; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; border: 1px solid #f4c0d1; padding: 2.5rem 2rem; max-width: 340px; width: 90%; text-align: center; position: relative; box-shadow: 0 8px 32px rgba(212,83,126,0.15); }
+    .modal-close { position: absolute; top: 12px; right: 16px; font-size: 20px; cursor: pointer; color: #b06080; background: none; border: none; font-family: Georgia, serif; }
+    .modal-num { font-size: 12px; color: #D4537E; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+    .modal-heart { font-size: 36px; margin-bottom: 14px; }
+    .modal-text { font-size: 17px; color: #333; line-height: 1.7; margin-bottom: 1.5rem; }
+    .modal-nav { display: flex; gap: 10px; justify-content: center; }
+    .modal-nav button { font-size: 13px; padding: 8px 20px; border: 1px solid #f4c0d1; border-radius: 8px; background: #fbeaf0; color: #993556; cursor: pointer; transition: background 0.15s; }
+    .modal-nav button:hover { background: #f4c0d1; }
+
+    /* Mensaje final */
+    .final-msg { background: #fbeaf0; border: 1px solid #ed93b1; border-radius: 14px; padding: 2rem; text-align: center; display: none; margin-bottom: 1.5rem; }
+    .final-msg h3 { font-size: 20px; font-weight: normal; color: #993556; margin-bottom: 10px; }
+    .final-msg p { font-size: 15px; color: #72243e; line-height: 1.7; }
+
+    /* Botones */
+    .btn-revelar { width: 100%; padding: 12px; font-size: 14px; margin-bottom: 12px; background: #fbeaf0; color: #993556; border: 1px solid #ed93b1; border-radius: 10px; cursor: pointer; font-family: Georgia, serif; transition: background 0.15s; }
+    .btn-revelar:hover { background: #f4c0d1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>100 Motivos Para Amarte</h1>
+      <p>Toca cada nota para descubrir un motivo ❤️</p>
+    </div>
+
+    <div class="final-msg" id="finalMsg">
+      <div style="font-size:32px;margin-bottom:10px;">❤️</div>
+      <h3>¡Lo descubriste todo!</h3>
+      <p>Cada uno de estos motivos es real y viene del corazón.<br>Gracias por ser exactamente como eres.<br>Te amo hoy y siempre.</p>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="unlockedCount">0</div><div class="stat-label">Descubiertas</div></div>
+      <div class="stat"><div class="stat-num" id="remainCount">100</div><div class="stat-label">Por descubrir</div></div>
+      <div class="stat"><div class="stat-num" id="pctCount">0%</div><div class="stat-label">Completado</div></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <button class="btn-revelar" onclick="unlockAll()">Revelar todas las notas 🎀</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-num" id="mNum"></div>
+      <div class="modal-heart">❤️</div>
+      <div class="modal-text" id="mText"></div>
+      <div class="modal-nav">
+        <button onclick="navModal(-1)">← Anterior</button>
+        <button onclick="navModal(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const motivos = [
+      "Por tu sonrisa que ilumina cualquier cuarto",
+      "Por como me miras cuando crees que no te veo",
+      "Por tu forma de reír a carcajadas sin importarte nada",
+      "Por lo fuerte que eres aunque a veces no lo notes",
+      "Por tus manos que siempre encuentran las mías",
+      "Por como hueles cuando te abrazo fuerte",
+      "Por tu corazón enorme que cuida a todos",
+      "Por tus ojos que me dicen más que mil palabras",
+      "Por como dices mi nombre con esa voz tuya",
+      "Por bailar conmigo aunque no haya música",
+      "Por quedarte cuando las cosas se ponen difíciles",
+      "Por confiar en mí incluso cuando yo no confío en mí mismo",
+      "Por hacerme reír en los momentos más inesperados",
+      "Por tus mensajes de buenos días que alegran mi mañana",
+      "Por tus abrazos que se sienten como hogar",
+      "Por como te apasionas cuando hablas de lo que amas",
+      "Por tu terquedad que me desespera y me encanta al mismo tiempo",
+      "Por defenderme ante los demás sin dudarlo",
+      "Por escucharme aunque repita la misma historia mil veces",
+      "Por tu curiosidad que nunca para de aprender",
+      "Por cuidarme cuando estoy enfermo sin quejarte",
+      "Por tus besos que siempre llegan en el momento justo",
+      "Por como te emocionas con las cosas pequeñas",
+      "Por tu valentía de decir lo que piensas",
+      "Por hacerme mejor persona solo con estar a mi lado",
+      "Por tus planes locos que al final siempre salen bien",
+      "Por como tratas a los demás con tanto respeto",
+      "Por tu paciencia conmigo en mis días malos",
+      "Por compartir tus sueños más secretos conmigo",
+      "Por como eliges siempre estar bien",
+      "Por tus gestos pequeños que valen más que cualquier regalo",
+      "Por recordar cada detallito que le cuento",
+      "Por tus chistes malos que me hacen reír de verdad",
+      "Por tu forma única de ver el mundo",
+      "Por como me das fuerza sin darte cuenta",
+      "Por tu honestidad aunque a veces duela un poco",
+      "Por elegirme cada día sin que sea obligación",
+      "Por crecer junto a mí",
+      "Por tu mirada cuando estás feliz",
+      "Por aventurarte conmigo a cosas nuevas",
+      "Por como cantas aunque no sea perfecto",
+      "Por tus pensamientos profundos que me hacen reflexionar",
+      "Por perdonarme cuando meto la pata",
+      "Por tu generosidad que no tiene límites",
+      "Por como cuidas a las personas que quiere",
+      "Por tu dedicación en todo lo que haces",
+      "Por hacerme sentir especial sin esfuerzo",
+      "Por tus ojitos cuando algo te emociona",
+      "Por como dices 'te quiero' como si fuera la primera vez",
+      "Por existir y haberme cruzado en el camino",
+      "Por quedarte dormida en mis brazos",
+      "Por tus historias que siempre tienen giro inesperado",
+      "Por como me sorprendes cuando menos lo espero",
+      "Por tu inteligencia que me asombra cada día",
+      "Por ser mi calma en medio del caos",
+      "Por tus abrazos largos que no quiero soltar",
+      "Por compartir el silencio conmigo sin que sea incómodo",
+      "Por tus manos cuando me tocan la cara",
+      "Por hacer que cada lugar se sienta mejor con tu presencia",
+      "Por tu amor que es genuino y sin condiciones",
+      "Por como te preocupas sin que te lo pida",
+      "Por recordar las cosas que me importan",
+      "Por tu forma de caminar que me roba la atención",
+      "Por tus abrazos de la mañana aunque tengas sueño",
+      "Por tu lealtad que no tiene precio",
+      "Por soñar conmigo planes para el futuro",
+      "Por como me das la razón aunque no la tenga, a veces",
+      "Por tu sensibilidad que te hace tan humana",
+      "Por reír de mis tonterías como si fueran lo mejor del mundo",
+      "Por tu amor a los animales que dice mucho de ti",
+      "Por tu forma de cocinar con tanto amor",
+      "Por como me buscas cuando algo te pasa",
+      "Por tus lágrimas que me dicen que sientes de verdad",
+      "Por lo bonita que te ves cuando no te arreglas",
+      "Por tu forma de pedir disculpas desde el corazón",
+      "Por querer entender mi mundo aunque sea raro",
+      "Por apoyar mis sueños aunque parezcan imposibles",
+      "Por no rendirte en nosotros cuando podía ser fácil",
+      "Por hacerme sentir que valgo la pena",
+      "Por tu ternura que se asoma sin que te des cuenta",
+      "Por confiarme tus miedos más profundos",
+      "Por elegirme como tu persona favorita",
+      "Por como te iluminas al ver algo que te gusta",
+      "Por tu optimismo que me contagia",
+      "Por acompañarme en mis fracasos sin juzgarme",
+      "Por tu creatividad que me sorprende",
+      "Por pensar en mí antes de pensar en ti",
+      "Por tus noches largas donde solo hablamos",
+      "Por hacer que los momentos ordinarios se sientan especiales",
+      "Por lo mucho que has crecido y lo que aún te queda por crecer",
+      "Por amar a mi familia como si fuera la tuya",
+      "Por tus ganas de mejorar cada día",
+      "Por ser la razón de muchas de mis sonrisas",
+      "Por hacerme querer ser mejor",
+      "Por tu amor que no necesita palabras para sentirse",
+      "Por todo lo que hemos vivido juntos",
+      "Por lo que aún nos falta por vivir",
+      "Por hacer de cada día algo especial",
+      "Por simplemente ser tú"
+    ];
+
+    const unlocked = new Array(100).fill(false);
+    let currentIdx = -1;
+
+    function buildGrid() {
+      const grid = document.getElementById('grid');
+      motivos.forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'note locked';
+        div.id = 'note-' + i;
+        div.onclick = () => openModal(i);
+        div.innerHTML = `<div class="note-num">#${i+1}</div><div class="note-icon">🎀</div><div class="note-preview">${m.substring(0,22)}...</div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function openModal(i) {
+      unlocked[i] = true;
+      updateNote(i);
+      updateStats();
+      currentIdx = i;
+      document.getElementById('mNum').textContent = 'Motivo #' + (i+1) + ' de 100';
+      document.getElementById('mText').textContent = motivos[i];
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function navModal(dir) {
+      let next = currentIdx + dir;
+      if (next < 0) next = 99;
+      if (next > 99) next = 0;
+      openModal(next);
+    }
+
+    function updateNote(i) {
+      const el = document.getElementById('note-' + i);
+      el.className = 'note unlocked';
+      el.querySelector('.note-icon').textContent = '❤️';
+    }
+
+    function updateStats() {
+      const count = unlocked.filter(Boolean).length;
+      document.getElementById('unlockedCount').textContent = count;
+      document.getElementById('remainCount').textContent = 100 - count;
+      document.getElementById('pctCount').textContent = count + '%';
+      document.getElementById('progressFill').style.width = count + '%';
+      if (count === 100) {
+        document.getElementById('finalMsg').style.display = 'block';
+        document.getElementById('finalMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function unlockAll() {
+      motivos.forEach((_, i) => {
+        unlocked[i] = true;
+        updateNote(i);
+      });
+      updateStats();
+    }
+
+    buildGrid();
+  </script>
+</body>
+</html>
